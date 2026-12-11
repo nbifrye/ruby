@@ -13735,13 +13735,13 @@ aryset_check(struct parser_params *p, NODE *args)
         block = RNODE_BLOCK_PASS(args)->nd_body;
         args = RNODE_BLOCK_PASS(args)->nd_head;
     }
-    if (args && nd_type_p(args, NODE_ARGSCAT)) {
-        args = RNODE_ARGSCAT(args)->nd_body;
-    }
     if (args && nd_type_p(args, NODE_ARGSPUSH)) {
         kwds = RNODE_ARGSPUSH(args)->nd_body;
     }
     else {
+        if (args && nd_type_p(args, NODE_ARGSCAT)) {
+            args = RNODE_ARGSCAT(args)->nd_body;
+        }
         for (NODE *next = args; next && nd_type_p(next, NODE_LIST);
              next = RNODE_LIST(next)->nd_next) {
             kwds = RNODE_LIST(next)->nd_head;

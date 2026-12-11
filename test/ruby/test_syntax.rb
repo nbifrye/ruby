@@ -387,6 +387,22 @@ class TestSyntax < Test::Unit::TestCase
     assert_equal([[5, h, [[5, h], {}, 8]], {}], m.set, bug22706)
     m[5, *[a: 1]] = 8
     assert_equal([[5, h, 8], {}], m.set, bug22706)
+    m[5, *[*a, **h]] = 8
+    assert_equal([[5, 1, h, 8], {}], m.set, bug22706)
+    m[5, *[*a, **{}]] = 8
+    assert_equal([[5, 1, 8], {}], m.set, bug22706)
+    m[5, *[*a, a: 1]] = 8
+    assert_equal([[5, 1, h, 8], {}], m.set, bug22706)
+    m[*a, *[*a, **h]] = 8
+    assert_equal([[1, 1, h, 8], {}], m.set, bug22706)
+    m[5, *[*a, 1, **h]] = 8
+    assert_equal([[5, 1, 1, h, 8], {}], m.set, bug22706)
+
+    message = /keyword arg given in index assignment/
+    assert_syntax_error(%q{m[5, *[**h], k: 1] = 8}, message, bug22706)
+    assert_syntax_error(%q{m[5, *[*a, **h], **h] = 8}, message, bug22706)
+    assert_syntax_error(%q{m[5, *a, 1, **h] = 8}, message, bug22706)
+    assert_syntax_error(%q{m[5, *a, 1, k: 1] = 8}, message, bug22706)
   end
 
   def test_normal_argument
