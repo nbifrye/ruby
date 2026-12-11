@@ -370,6 +370,9 @@ class TestSyntax < Test::Unit::TestCase
     assert_equal([5, 8], x, bug22706)
     assert_equal(:miss, (case {}; when 5, *[**{}] then :hit; else :miss; end), bug22706)
     assert_equal(:miss, (case {}; when 5, *[1, **{}] then :hit; else :miss; end), bug22706)
+    assert_equal(:miss, (case {}; when 5, *[*a, **{}] then :hit; else :miss; end), bug22706)
+    assert_equal(:miss, (case {}; when 5, *[*a, 1, **{}] then :hit; else :miss; end), bug22706)
+    assert_equal(:hit, (case h; when 5, *[*a, **h] then :hit; else :miss; end), bug22706)
     assert_equal(:rescued, (begin; raise TypeError; rescue *[**{}], TypeError; :rescued; end), bug22706)
 
     assert_equal([[5, h], {}], m[5, *[**h]], bug22706)
